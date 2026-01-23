@@ -7,8 +7,10 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
+  // Pour Supabase, utiliser POSTGRES_URL_NON_POOLING pour les migrations
+  // et POSTGRES_PRISMA_URL pour le client Prisma en production
 }
 
 model User {
