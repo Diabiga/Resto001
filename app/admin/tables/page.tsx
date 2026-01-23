@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/prisma'
 import { TablesManagement } from '@/components/admin/TablesManagement'
 
+// Force dynamic rendering to prevent build-time prerendering and connection pool exhaustion
+export const dynamic = 'force-dynamic'
+
 export default async function TablesAdminPage() {
   const tables = await prisma.table.findMany({
     orderBy: { number: 'asc' },

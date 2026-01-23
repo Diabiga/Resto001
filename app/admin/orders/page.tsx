@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/prisma'
 import { OrdersManagement } from '@/components/admin/OrdersManagement'
 
+// Force dynamic rendering to prevent build-time prerendering and connection pool exhaustion
+export const dynamic = 'force-dynamic'
+
 export default async function OrdersAdminPage() {
   const orders = await prisma.order.findMany({
     include: {

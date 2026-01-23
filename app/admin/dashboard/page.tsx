@@ -4,6 +4,9 @@ import { Calendar, ShoppingCart, Utensils, Users, TrendingUp, Clock, DollarSign 
 import { DashboardStats } from '@/components/admin/DashboardStats'
 import { RecentActivity } from '@/components/admin/RecentActivity'
 
+// Force dynamic rendering to prevent build-time prerendering and connection pool exhaustion
+export const dynamic = 'force-dynamic'
+
 export default async function DashboardPage() {
   const [
     reservationsCount,

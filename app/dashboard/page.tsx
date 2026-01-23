@@ -9,6 +9,9 @@ import { RecentActivity } from '@/components/admin/RecentActivity'
 import Link from 'next/link'
 import { LogoutButton } from '@/components/dashboard/LogoutButton'
 
+// Force dynamic rendering to prevent build-time prerendering and connection pool exhaustion
+export const dynamic = 'force-dynamic'
+
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
 

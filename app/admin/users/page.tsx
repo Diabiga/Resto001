@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/prisma'
 import { UsersManagement } from '@/components/admin/UsersManagement'
 
+// Force dynamic rendering to prevent build-time prerendering and connection pool exhaustion
+export const dynamic = 'force-dynamic'
+
 export default async function UsersAdminPage() {
   const users = await prisma.user.findMany({
     orderBy: { createdAt: 'desc' },

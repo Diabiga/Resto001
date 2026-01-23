@@ -1,6 +1,9 @@
 import { prisma } from '@/lib/prisma'
 import { KitchenView } from '@/components/admin/KitchenView'
 
+// Force dynamic rendering to prevent build-time prerendering and connection pool exhaustion
+export const dynamic = 'force-dynamic'
+
 export default async function KitchenPage() {
   const orders = await prisma.order.findMany({
     where: {
