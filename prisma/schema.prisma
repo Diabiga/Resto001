@@ -1,0 +1,162 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("STAFF") // ADMIN ou STAFF
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Table {
+  id        String   @id @default(cuid())
+  number    Int      @unique
+  qrCode    String   @unique
+  capacity  Int      @default(4)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders       Order[]
+  reservations Reservation[]
+  cart         Cart?
+
+  @@map("tables")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  slug        String   @unique
+  image       String?
+  order       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  dishes Dish[]
+
+  @@map("categories")
+}
+
+model Dish {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  price       Float
+  image       String?
+  ingredients String?
+  allergens   String?
+  isAvailable Boolean  @default(true)
+  isFeatured  Boolean  @default(false)
+  order       Int      @default(0)
+  categoryId  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category   Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+  cartItems  CartItem[]
+
+  @@map("dishes")
+}
+
+model Reservation {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String
+  guests    Int
+  date      DateTime
+  time      String
+  message   String?
+  status    String   @default("PENDING") // PENDING, CONFIRMED, CANCELLED, COMPLETED
+  tableId   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  table Table? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
+  @@map("reservations")
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  tableId     String?  // Optionnel pour les livraisons
+  customerName String  @default("Client") // Nom du client pour la commande
+  customerPhone String? // Téléphone du client (requis pour livraison)
+  customerEmail String? // Email du client
+  deliveryAddress String? // Adresse de livraison
+  orderType   String   @default("TABLE") // TABLE ou DELIVERY
+  status      String   @default("PENDING") // PENDING, IN_KITCHEN, READY, SERVED, DELIVERED, CANCELLED
+  total       Float    @default(0)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  table      Table?      @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@map("orders")
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  tableId   String?    @unique // Optionnel pour les paniers sans table
+  sessionId String?    @unique // Pour les paniers de session (livraison)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  table      Table?     @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  dishId    String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  dish Dish @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, dishId])
+  @@map("cart_items")
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  dishId    String
+  quantity  Int      @default(1)
+  price     Float
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  dish  Dish  @relation(fields: [dishId], references: [id], onDelete: Cascade)
+
+  @@map("order_items")
+}
+
