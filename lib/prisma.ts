@@ -35,11 +35,14 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: ['query'], // Log toutes les requêtes SQL en développement
+    log: process.env.NODE_ENV === 'development' ? ['query'] : ['error'],
   })
 
 // En développement, sauvegarder l'instance dans globalThis pour éviter les multiples instances
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+// En production (Vercel serverless), chaque fonction peut avoir sa propre instance
+if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prisma = prisma
+}
 
 
 
