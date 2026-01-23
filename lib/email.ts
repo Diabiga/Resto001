@@ -1,6 +1,19 @@
 import { Resend } from 'resend'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+/**
+ * Fonction pour obtenir une instance Resend de manière lazy
+ * Évite l'instanciation lors du build si la clé API n'est pas disponible
+ */
+function getResendClient() {
+  const apiKey = process.env.RESEND_API_KEY
+  
+  // Si pas de clé API, retourner null (l'email sera ignoré silencieusement)
+  if (!apiKey) {
+    return null
+  }
+  
+  return new Resend(apiKey)
+}
 
 export async function sendReservationConfirmation(
   email: string,
@@ -13,6 +26,14 @@ export async function sendReservationConfirmation(
   }
 ) {
   try {
+    const resend = getResendClient()
+    
+    // Si Resend n'est pas configuré, retourner un succès silencieux
+    if (!resend) {
+      console.warn('RESEND_API_KEY not configured, skipping email send')
+      return { success: true, data: null }
+    }
+    
     const { data, error } = await resend.emails.send({
       from: 'Restaurant <onboarding@resend.dev>',
       to: email,
